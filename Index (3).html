@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday Mansi!</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Playfair Display & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tone.js for gentle synthesized birthday melody -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        roseGold: {
+                            50: '#fff1f2',
+                            100: '#ffe4e6',
+                            200: '#fecdd3',
+                            300: '#fda4af',
+                            400: '#fb7185',
+                            500: '#f43f5e',
+                            600: '#e11d48',
+                            700: '#be123c',
+                            800: '#9f1239',
+                            900: '#881337',
+                        },
+                        champagne: {
+                            50: '#fdfbf7',
+                            100: '#fbf6ec',
+                            200: '#f5e8cf',
+                            300: '#edd3a7',
+                            400: '#e3b878',
+                            500: '#da9e50',
+                        }
+                    },
+                    animation: {
+                        'float-slow': 'float 6s ease-in-out infinite',
+                        'float-delayed': 'float 7s ease-in-out 2s infinite',
+                        'pulse-soft': 'pulseSoft 3s ease-in-out infinite',
+                        'flicker': 'flicker 0.8s infinite alternate',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px) rotate(0deg)' },
+                            '50%': { transform: 'translateY(-18px) rotate(3deg)' },
+                        },
+                        pulseSoft: {
+                            '0%, 100%': { opacity: 0.7, transform: 'scale(1)' },
+                            '50%': { opacity: 1, transform: 'scale(1.05)' },
+                        },
+                        flicker: {
+                            '0%': { transform: 'scale(1) rotate(-2deg)', opacity: 0.9 },
+                            '100%': { transform: 'scale(1.08) rotate(2deg)', opacity: 1 },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gradient-to-br from-rose-50 via-amber-50 to-pink-100 min-h-screen font-sans text-slate-800 overflow-x-hidden flex flex-col justify-between selection:bg-rose-200 selection:text-rose-900">
+
+    <!-- Fullscreen Canvas for Confetti & Floating Sparkles/Balloons -->
+    <canvas id="celebrationCanvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full"></canvas>
+
+    <!-- Decorative Ambient Background Blobs -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+        <div class="absolute -top-24 -left-24 w-72 h-72 sm:w-96 sm:h-96 bg-rose-300/30 rounded-full blur-3xl animate-float-slow"></div>
+        <div class="absolute top-1/3 -right-24 w-80 h-80 sm:w-[28rem] sm:h-[28rem] bg-amber-200/40 rounded-full blur-3xl animate-float-delayed"></div>
+        <div class="absolute -bottom-24 left-1/4 w-72 h-72 sm:w-96 sm:h-96 bg-pink-300/30 rounded-full blur-3xl animate-float-slow"></div>
+    </div>
+
+    <!-- Top Header Bar -->
+    <header class="relative z-20 w-full max-w-5xl mx-auto px-4 pt-5 pb-2 flex items-center justify-between">
+        <div class="flex items-center gap-2 bg-white/70 backdrop-blur-md px-3.5 py-1.5 rounded-full shadow-sm border border-rose-200/60">
+            <span class="text-rose-500 text-lg">✨</span>
+            <span class="text-xs sm:text-sm font-semibold tracking-wide text-rose-900 uppercase">Celebrating Mansi</span>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+            <!-- Burst Confetti Button -->
+            <button id="confettiBtn" class="flex items-center gap-1.5 bg-white/80 hover:bg-white active:scale-95 text-rose-700 font-medium text-xs sm:text-sm px-3.5 py-2 rounded-full shadow-sm border border-rose-200 transition-all cursor-pointer" title="Launch Confetti">
+                <span>🎉</span>
+                <span class="hidden sm:inline">Celebrate</span>
+            </button>
+
+            <!-- Music Toggle Button -->
+            <button id="musicBtn" class="flex items-center gap-1.5 bg-rose-500 hover:bg-rose-600 active:scale-95 text-white font-medium text-xs sm:text-sm px-3.5 py-2 rounded-full shadow-md shadow-rose-500/20 transition-all cursor-pointer" title="Play Birthday Melody">
+                <svg id="musicIconOff" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"></path>
+                </svg>
+                <svg id="musicIconOn" class="w-4 h-4 hidden animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path>
+                </svg>
+                <span id="musicBtnText">Play Tune</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Carousel Area -->
+    <main class="relative z-10 flex-1 flex flex-col items-center justify-center w-full max-w-4xl mx-auto px-4 py-4 sm:py-6">
+        
+        <!-- Carousel Container -->
+        <div class="relative w-full flex items-center justify-center">
+            
+            <!-- Previous Slide Button (Desktop & Tablet) -->
+            <button id="prevBtn" aria-label="Previous Wish" class="hidden sm:flex items-center justify-center w-12 h-12 rounded-full bg-white/85 hover:bg-white text-rose-600 shadow-lg shadow-rose-900/10 border border-rose-100 transition-all hover:scale-105 active:scale-95 mr-3 md:mr-5 shrink-0 z-20 cursor-pointer">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 19l-7-7 7-7"></path>
+                </svg>
+            </button>
+
+            <!-- Viewport / Card Frame -->
+            <div id="carouselViewport" class="w-full max-w-xl overflow-hidden rounded-3xl shadow-2xl shadow-rose-900/15 bg-white/80 backdrop-blur-xl border border-white/90 touch-pan-y select-none">
+                
+                <!-- Slides Track -->
+                <div id="carouselTrack" class="flex transition-transform duration-500 ease-out will-change-transform">
+                    
+                    <!-- SLIDE 1: Hero Greeting -->
+                    <section class="w-full shrink-0 p-6 sm:p-10 flex flex-col items-center text-center justify-between min-h-[430px] sm:min-h-[470px] bg-gradient-to-b from-white/60 to-rose-50/60">
+                        <div class="w-full flex justify-between items-center text-xs font-semibold text-rose-400 uppercase tracking-widest">
+                            <span>01 / 05</span>
+                            <span>Special Day</span>
+                        </div>
+
+                        <div class="my-4 flex flex-col items-center">
+                            <!-- Custom SVG Crown / Celebration Emblem -->
+                            <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-tr from-rose-400 via-pink-400 to-amber-300 p-0.5 shadow-lg shadow-rose-400/30 mb-5 animate-float-slow">
+                                <div class="w-full h-full bg-white rounded-full flex items-center justify-center">
+                                    <svg class="w-11 h-11 sm:w-12 sm:h-12 text-rose-500" viewBox="0 0 64 64" fill="none">
+                                        <path d="M10 46L6 20L20 30L32 14L44 30L58 20L54 46H10Z" fill="#FDA4AF" stroke="#E11D48" stroke-width="2.5" stroke-linejoin="round"/>
+                                        <rect x="10" y="48" width="44" height="6" rx="3" fill="#FBBF24" stroke="#D97706" stroke-width="2"/>
+                                        <circle cx="32" cy="10" r="3" fill="#F59E0B"/>
+                                        <circle cx="6" cy="16" r="2.5" fill="#F43F5E"/>
+                                        <circle cx="58" cy="16" r="2.5" fill="#F43F5E"/>
+                                    </svg>
+                                </div>
+                            </div>
+
+                            <p class="text-xs sm:text-sm font-semibold uppercase tracking-[0.2em] text-rose-500 mb-2">Today is all about you</p>
+                            <h1 class="font-serif text-4xl sm:text-5xl md:text-6xl font-bold text-slate-900 leading-tight mb-3">
+                                Happy Birthday, <span class="bg-gradient-to-r from-rose-600 via-pink-500 to-amber-500 bg-clip-text text-transparent">Mansi!</span>
+                            </h1>
+                            <p class="text-slate-600 text-sm sm:text-base max-w-md leading-relaxed">
+                                Wishing the most radiant, kind-hearted, and wonderful soul a day overflowing with laughter, love, and unforgettable magic.
+                            </p>
+                        </div>
+
+                        <button onclick="goToSlide(1)" class="mt-2 inline-flex items-center gap-2 bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white font-semibold text-sm px-6 py-3 rounded-full shadow-lg shadow-rose-500/25 transition-all hover:scale-105 active:scale-95 cursor-pointer">
+                            <span>Open Your Wishes</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+                            </svg>
+                        </button>
+                    </section>
+
+                    <!-- SLIDE 2: Heartfelt Appreciation -->
+                    <section class="w-full shrink-0 p-6 sm:p-10 flex flex-col items-center text-center justify-between min-h-[430px] sm:min-h-[470px] bg-gradient-to-b from-white/60 to-amber-50/60">
+                        <div class="w-full flex justify-between items-center text-xs font-semibold text-amber-600 uppercase tracking-widest">
+                            <span>02 / 05</span>
+                            <span>Your Radiance</span>
+                        </div>
+
+                        <div class="my-4 flex flex-col items-center">
+                            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-amber-100/80 border border-amber-200 flex items-center justify-center mb-5 rotate-3 shadow-sm">
+                                <span class="text-3xl sm:text-4xl">✨</span>
+                            </div>
+
+                            <h2 class="font-serif text-2xl sm:text-4xl font-bold text-slate-900 mb-4">
+                                A Light in Everyone's Life
+                            </h2>
+                            <p class="text-slate-600 text-sm sm:text-base max-w-md leading-relaxed mb-4">
+                                Mansi, your warmth, grace, and infectious smile make every ordinary moment brighter. Whether you're chasing big dreams or lifting up the people around you, you bring effortless joy wherever you go.
+                            </p>
+                            <div class="inline-block bg-amber-100/70 border border-amber-200/80 rounded-2xl px-4 py-2.5 text-amber-900 text-xs sm:text-sm font-medium italic">
+                                "May the kindness you share with the world return to you tenfold this year."
+                            </div>
+                        </div>
+
+                        <div class="text-xs text-slate-400 font-medium">Swipe or tap next to continue →</div>
+                    </section>
+
+                    <!-- SLIDE 3: Blessings for the Year Ahead -->
+                    <section class="w-full shrink-0 p-6 sm:p-10 flex flex-col items-center text-center justify-between min-h-[430px] sm:min-h-[470px] bg-gradient-to-b from-white/60 to-pink-50/70">
+                        <div class="w-full flex justify-between items-center text-xs font-semibold text-pink-500 uppercase tracking-widest">
+                            <span>03 / 05</span>
+                            <span>New Chapter</span>
+                        </div>
+
+                        <div class="my-2 w-full flex flex-col items-center">
+                            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-slate-900 mb-2">
+                                Wishing You Endless...
+                            </h2>
+                            <p class="text-slate-500 text-xs sm:text-sm mb-5">Everything your heart has been hoping for</p>
+
+                            <!-- 2x2 Grid of Wishes -->
+                            <div class="grid grid-cols-2 gap-3 w-full max-w-md text-left">
+                                <div class="bg-white/90 p-3.5 rounded-2xl border border-rose-100 shadow-sm">
+                                    <div class="text-xl mb-1">🌸</div>
+                                    <h3 class="font-bold text-slate-800 text-sm">Pure Happiness</h3>
+                                    <p class="text-xs text-slate-500 mt-0.5 leading-snug">Mornings filled with peace and reasons to smile.</p>
+                                </div>
+                                <div class="bg-white/90 p-3.5 rounded-2xl border border-amber-100 shadow-sm">
+                                    <div class="text-xl mb-1">🚀</div>
+                                    <h3 class="font-bold text-slate-800 text-sm">Bold Success</h3>
+                                    <p class="text-xs text-slate-500 mt-0.5 leading-snug">Every goal conquered and every ambition realized.</p>
+                                </div>
+                                <div class="bg-white/90 p-3.5 rounded-2xl border border-pink-100 shadow-sm">
+                                    <div class="text-xl mb-1">✈️</div>
+                                    <h3 class="font-bold text-slate-800 text-sm">New Adventures</h3>
+                                    <p class="text-xs text-slate-500 mt-0.5 leading-snug">Spontaneous trips, new horizons, and great stories.</p>
+                                </div>
+                                <div class="bg-white/90 p-3.5 rounded-2xl border border-purple-100 shadow-sm">
+                                    <div class="text-xl mb-1">💖</div>
+                                    <h3 class="font-bold text-slate-800 text-sm">Deep Love</h3>
+                                    <p class="text-xs text-slate-500 mt-0.5 leading-snug">Surrounded always by people who cherish you.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="text-xs text-slate-400 font-medium mt-2">Keep going for a birthday surprise ✨</div>
+                    </section>
+
+                    <!-- SLIDE 4: Interactive Make-a-Wish Birthday Cake -->
+                    <section class="w-full shrink-0 p-6 sm:p-10 flex flex-col items-center text-center justify-between min-h-[430px] sm:min-h-[470px] bg-gradient-to-b from-white/60 to-rose-100/50">
+                        <div class="w-full flex justify-between items-center text-xs font-semibold text-rose-500 uppercase tracking-widest">
+                            <span>04 / 05</span>
+                            <span>Make A Wish</span>
+                        </div>
+
+                        <div class="my-2 flex flex-col items-center">
+                            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-slate-900 mb-1">
+                                Close Your Eyes & Make a Wish!
+                            </h2>
+                            <p id="wishInstruction" class="text-slate-600 text-xs sm:text-sm mb-4">
+                                Tap the candle flame to blow it out and seal your wish
+                            </p>
+
+                            <!-- Interactive Birthday Cake SVG -->
+                            <div id="cakeContainer" class="relative cursor-pointer group p-2 rounded-3xl transition-transform hover:scale-105 active:scale-95" role="button" tabindex="0" aria-label="Blow out birthday candle">
+                                <svg class="w-44 h-44 sm:w-48 sm:h-48 drop-shadow-md" viewBox="0 0 200 200" fill="none">
+                                    <!-- Plate -->
+                                    <ellipse cx="100" cy="172" rx="82" ry="12" fill="#E2E8F0"/>
+                                    <ellipse cx="100" cy="169" rx="76" ry="9" fill="#F8FAFC"/>
+                                    
+                                    <!-- Bottom Cake Tier -->
+                                    <rect x="38" y="122" width="124" height="46" rx="12" fill="#FDA4AF"/>
+                                    <path d="M38 134 Q53 146 69 134 T100 134 T131 134 T162 134 L162 126 Q162 122 150 122 L50 122 Q38 122 38 126 Z" fill="#FFF1F2"/>
+                                    
+                                    <!-- Top Cake Tier -->
+                                    <rect x="54" y="84" width="92" height="40" rx="10" fill="#FB7185"/>
+                                    <path d="M54 96 Q69 107 85 96 T115 96 T146 96 L146 88 Q146 84 136 84 L64 84 Q54 84 54 88 Z" fill="#FFFFFF"/>
+                                    
+                                    <!-- Decorative Sprinkles -->
+                                    <circle cx="72" cy="112" r="2.5" fill="#FDE047"/>
+                                    <circle cx="100" cy="115" r="2.5" fill="#BAE6FD"/>
+                                    <circle cx="128" cy="111" r="2.5" fill="#FDE047"/>
+                                    <circle cx="62" cy="152" r="3" fill="#FFFFFF"/>
+                                    <circle cx="100" cy="155" r="3" fill="#FDE047"/>
+                                    <circle cx="138" cy="152" r="3" fill="#FFFFFF"/>
+
+                                    <!-- Candle Stick -->
+                                    <rect x="95" y="52" width="10" height="32" rx="3" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.5"/>
+                                    <path d="M95 60 L105 65 M95 70 L105 75" stroke="#F43F5E" stroke-width="2"/>
+
+                                    <!-- Animated Flame Group -->
+                                    <g id="candleFlame" class="origin-[100px_48px] animate-flicker transition-opacity duration-300">
+                                        <!-- Outer Glow -->
+                                        <circle cx="100" cy="38" r="16" fill="#FDE047" fill-opacity="0.35"/>
+                                        <!-- Outer Flame -->
+                                        <path d="M100 22 C108 32 109 42 100 47 C91 42 92 32 100 22 Z" fill="#F59E0B"/>
+                                        <!-- Inner Flame -->
+                                        <path d="M100 29 C104 35 104 41 100 44 C96 41 96 35 100 29 Z" fill="#FEF08A"/>
+                                    </g>
+
+                                    <!-- Smoke Puff (Hidden initially) -->
+                                    <g id="candleSmoke" class="opacity-0 transition-opacity duration-700">
+                                        <path d="M100 45 Q94 35 101 26 T98 10" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+                                        <path d="M105 42 Q112 32 106 22" stroke="#CBD5E1" stroke-width="2" stroke-linecap="round" fill="none"/>
+                                    </g>
+                                </svg>
+                            </div>
+
+                            <button id="wishActionBtn" class="mt-1 bg-rose-500 hover:bg-rose-600 text-white font-semibold text-xs sm:text-sm px-5 py-2.5 rounded-full shadow-md shadow-rose-500/20 transition-all active:scale-95 cursor-pointer">
+                                🌬️ Blow Out Candle
+                            </button>
+                        </div>
+
+                        <div class="text-xs text-slate-400 font-medium">One last note awaits on the next slide →</div>
+                    </section>
+
+                    <!-- SLIDE 5: Grand Finale & Interactive Love/Cheers Counter -->
+                    <section class="w-full shrink-0 p-6 sm:p-10 flex flex-col items-center text-center justify-between min-h-[430px] sm:min-h-[470px] bg-gradient-to-b from-white/60 via-rose-50/70 to-amber-50/70">
+                        <div class="w-full flex justify-between items-center text-xs font-semibold text-rose-500 uppercase tracking-widest">
+                            <span>05 / 05</span>
+                            <span>Cheers To You</span>
+                        </div>
+
+                        <div class="my-3 flex flex-col items-center">
+                            <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-rose-100 text-3xl mb-4 shadow-inner">
+                                🥂
+                            </div>
+
+                            <h2 class="font-serif text-3xl sm:text-4xl font-bold text-slate-900 mb-3">
+                                Shine Bright, Mansi!
+                            </h2>
+                            <p class="text-slate-600 text-sm sm:text-base max-w-md leading-relaxed mb-6">
+                                Here's to another year of unforgettable memories, bold dreams, and endless reasons to celebrate. Have the happiest birthday ever!
+                            </p>
+
+                            <!-- Interactive Send Birthday Love Button -->
+                            <div class="flex flex-wrap items-center justify-center gap-3">
+                                <button id="sendLoveBtn" class="inline-flex items-center gap-2 bg-gradient-to-r from-rose-500 via-pink-500 to-amber-500 hover:brightness-105 text-white font-semibold text-sm px-6 py-3 rounded-full shadow-lg shadow-rose-500/25 transition-all active:scale-95 cursor-pointer">
+                                    <span>💝 Send Birthday Hug</span>
+                                    <span id="hugCount" class="bg-white/25 text-white text-xs font-bold px-2 py-0.5 rounded-full">1</span>
+                                </button>
+
+                                <button onclick="goToSlide(0)" class="inline-flex items-center gap-1.5 bg-white hover:bg-rose-50 text-slate-700 font-medium text-sm px-4 py-3 rounded-full border border-slate-200 shadow-sm transition-all active:scale-95 cursor-pointer">
+                                    <span>↺ Replay</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="text-xs font-serif italic text-rose-700/80">
+                            Crafted especially for Mansi's Birthday ✨
+                        </div>
+                    </section>
+
+                </div>
+            </div>
+
+            <!-- Next Slide Button (Desktop & Tablet) -->
+            <button id="nextBtn" aria-label="Next Wish" class="hidden sm:flex items-center justify-center w-12 h-12 rounded-full bg-white/85 hover:bg-white text-rose-600 shadow-lg shadow-rose-900/10 border border-rose-100 transition-all hover:scale-105 active:scale-95 ml-3 md:ml-5 shrink-0 z-20 cursor-pointer">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5l7 7-7 7"></path>
+                </svg>
+            </button>
+
+        </div>
+
+        <!-- Bottom Navigation Controls (Dots + Mobile Arrows) -->
+        <div class="mt-6 flex items-center justify-center gap-4 z-20">
+            <!-- Mobile Prev Button -->
+            <button id="mobilePrevBtn" aria-label="Previous Wish" class="sm:hidden flex items-center justify-center w-10 h-10 rounded-full bg-white/85 text-rose-600 shadow-md border border-rose-100 active:scale-90 transition-transform">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 19l-7-7 7-7"></path>
+                </svg>
+            </button>
+
+            <!-- Pagination Indicators -->
+            <div id="paginationDots" class="flex items-center gap-2 bg-white/60 backdrop-blur-md px-4 py-2 rounded-full border border-white/80 shadow-sm">
+                <button class="dot-btn w-7 h-2.5 rounded-full bg-rose-500 transition-all duration-300 cursor-pointer" data-index="0" aria-label="Slide 1"></button>
+                <button class="dot-btn w-2.5 h-2.5 rounded-full bg-rose-300/70 hover:bg-rose-400 transition-all duration-300 cursor-pointer" data-index="1" aria-label="Slide 2"></button>
+                <button class="dot-btn w-2.5 h-2.5 rounded-full bg-rose-300/70 hover:bg-rose-400 transition-all duration-300 cursor-pointer" data-index="2" aria-label="Slide 3"></button>
+                <button class="dot-btn w-2.5 h-2.5 rounded-full bg-rose-300/70 hover:bg-rose-400 transition-all duration-300 cursor-pointer" data-index="3" aria-label="Slide 4"></button>
+                <button class="dot-btn w-2.5 h-2.5 rounded-full bg-rose-300/70 hover:bg-rose-400 transition-all duration-300 cursor-pointer" data-index="4" aria-label="Slide 5"></button>
+            </div>
+
+            <!-- Mobile Next Button -->
+            <button id="mobileNextBtn" aria-label="Next Wish" class="sm:hidden flex items-center justify-center w-10 h-10 rounded-full bg-white/85 text-rose-600 shadow-md border border-rose-100 active:scale-90 transition-transform">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5l7 7-7 7"></path>
+                </svg>
+            </button>
+        </div>
+
+    </main>
+
+    <!-- Subtle Footer -->
+    <footer class="relative z-10 text-center pb-4 px-4 text-xs text-slate-500/80">
+        Use arrow keys, buttons, or swipe left &amp; right to explore Mansi's birthday cards
+    </footer>
+
+    <!-- Application Logic -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            /* =========================================================
+               1. CAROUSEL STATE & NAVIGATION LOGIC
+               ========================================================= */
+            const track = document.getElementById('carouselTrack');
+            const viewport = document.getElementById('carouselViewport');
+            const dots = document.querySelectorAll('.dot-btn');
+            const totalSlides = 5;
+            let currentSlide = 0;
+
+            // Update visual position and pagination dots
+            window.goToSlide = function(index) {
+                if (index < 0) index = totalSlides - 1;
+                if (index >= totalSlides) index = 0;
+                currentSlide = index;
+
+                // Slide track smoothly
+                track.style.transform = `translateX(-${currentSlide * 100}%)`;
+
+                // Update pagination dots
+                dots.forEach((dot, i) => {
+                    if (i === currentSlide) {
+                        dot.classList.remove('w-2.5', 'bg-rose-300/70');
+                        dot.classList.add('w-7', 'bg-rose-500');
+                    } else {
+                        dot.classList.remove('w-7', 'bg-rose-500');
+                        dot.classList.add('w-2.5', 'bg-rose-300/70');
+                    }
+                });
+
+                // Trigger a celebratory mini-burst on arrival at final slide
+                if (currentSlide === totalSlides - 1) {
+                    launchConfettiBurst(60);
+                }
+            };
+
+            // Button Listeners
+            document.getElementById('prevBtn').addEventListener('click', () => goToSlide(currentSlide - 1));
+            document.getElementById('nextBtn').addEventListener('click', () => goToSlide(currentSlide + 1));
+            document.getElementById('mobilePrevBtn').addEventListener('click', () => goToSlide(currentSlide - 1));
+            document.getElementById('mobileNextBtn').addEventListener('click', () => goToSlide(currentSlide + 1));
+
+            dots.forEach(dot => {
+                dot.addEventListener('click', () => {
+                    const idx = parseInt(dot.getAttribute('data-index'), 10);
+                    goToSlide(idx);
+                });
+            });
+
+            // Keyboard Arrow Navigation
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowRight') goToSlide(currentSlide + 1);
+                if (e.key === 'ArrowLeft') goToSlide(currentSlide - 1);
+            });
+
+            // Touch / Swipe Support for Mobile & Trackpads
+            let touchStartX = 0;
+            let touchEndX = 0;
+
+            viewport.addEventListener('touchstart', (e) => {
+                touchStartX = e.changedTouches[0].screenX;
+            }, { passive: true });
+
+            viewport.addEventListener('touchend', (e) => {
+                touchEndX = e.changedTouches[0].screenX;
+                handleSwipe();
+            }, { passive: true });
+
+            function handleSwipe() {
+                const swipeThreshold = 45;
+                const diff = touchStartX - touchEndX;
+                if (Math.abs(diff) > swipeThreshold) {
+                    if (diff > 0) {
+                        goToSlide(currentSlide + 1); // Swiped left -> next
+                    } else {
+                        goToSlide(currentSlide - 1); // Swiped right -> prev
+                    }
+                }
+            }
+
+            /* =========================================================
+               2. INTERACTIVE CANDLE & BIRTHDAY HUG FEATURES
+               ========================================================= */
+            const cakeContainer = document.getElementById('cakeContainer');
+            const wishActionBtn = document.getElementById('wishActionBtn');
+            const candleFlame = document.getElementById('candleFlame');
+            const candleSmoke = document.getElementById('candleSmoke');
+            const wishInstruction = document.getElementById('wishInstruction');
+            let candleLit = true;
+
+            function toggleCandle() {
+                if (candleLit) {
+                    candleLit = false;
+                    candleFlame.style.opacity = '0';
+                    candleSmoke.style.opacity = '1';
+                    wishInstruction.textContent = '✨ Wish made! May every dream come true, Mansi! ✨';
+                    wishInstruction.classList.add('text-rose-600', 'font-semibold');
+                    wishActionBtn.textContent = '🔥 Relight Candle';
+                    launchConfettiBurst(110);
+                } else {
+                    candleLit = true;
+                    candleFlame.style.opacity = '1';
+                    candleSmoke.style.opacity = '0';
+                    wishInstruction.textContent = 'Tap the candle flame to blow it out and seal your wish';
+                    wishInstruction.classList.remove('text-rose-600', 'font-semibold');
+                    wishActionBtn.textContent = '🌬️ Blow Out Candle';
+                }
+            }
+
+            cakeContainer.addEventListener('click', toggleCandle);
+            wishActionBtn.addEventListener('click', toggleCandle);
+
+            // Birthday Hug Counter on Slide 5
+            const sendLoveBtn = document.getElementById('sendLoveBtn');
+            const hugCountEl = document.getElementById('hugCount');
+            let hugs = 1;
+
+            sendLoveBtn.addEventListener('click', () => {
+                hugs++;
+                hugCountEl.textContent = hugs;
+                launchConfettiBurst(45);
+                spawnFloatingHearts(8);
+            });
+
+            /* =========================================================
+               3. CELEBRATION CANVAS (CONFETTI + FLOATING BALLOONS/SPARKLES)
+               ========================================================= */
+            const canvas = document.getElementById('celebrationCanvas');
+            const ctx = canvas.getContext('2d');
+            let particles = [];
+            let balloons = [];
+
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+
+            const palette = ['#f43f5e', '#fb7185', '#f59e0b', '#fbbf24', '#ec4899', '#a855f7', '#38bdf8'];
+
+            // Confetti Particle Class
+            class Confetti {
+                constructor(x, y, isBurst = false) {
+                    this.x = x ?? Math.random() * canvas.width;
+                    this.y = y ?? -20;
+                    this.size = Math.random() * 7 + 5;
+                    this.color = palette[Math.floor(Math.random() * palette.length)];
+                    this.vx = isBurst ? (Math.random() - 0.5) * 14 : (Math.random() - 0.5) * 2.5;
+                    this.vy = isBurst ? (Math.random() - 0.7) * 14 : Math.random() * 2.5 + 1.5;
+                    this.gravity = 0.22;
+                    this.drag = 0.98;
+                    this.rotation = Math.random() * 360;
+                    this.rotationSpeed = (Math.random() - 0.5) * 10;
+                    this.shape = Math.random() > 0.35 ? 'rect' : 'circle';
+                    this.opacity = 1;
+                }
+                update() {
+                    this.vx *= this.drag;
+                    this.vy += this.gravity;
+                    this.x += this.vx;
+                    this.y += this.vy;
+                    this.rotation += this.rotationSpeed;
+                    if (this.y > canvas.height + 20) {
+                        this.opacity = 0;
+                    }
+                }
+                draw() {
+                    ctx.save();
+                    ctx.translate(this.x, this.y);
+                    ctx.rotate((this.rotation * Math.PI) / 180);
+                    ctx.globalAlpha = this.opacity;
+                    ctx.fillStyle = this.color;
+                    if (this.shape === 'rect') {
+                        ctx.fillRect(-this.size / 2, -this.size / 4, this.size, this.size / 2);
+                    } else {
+                        ctx.beginPath();
+                        ctx.arc(0, 0, this.size / 2.2, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    ctx.restore();
+                }
+            }
+
+            // Ambient Floating Balloon / Heart Class
+            class FloatingOrb {
+                constructor(isHeart = false) {
+                    this.x = Math.random() * canvas.width;
+                    this.y = canvas.height + 40;
+                    this.radius = Math.random() * 14 + 12;
+                    this.vy = -(Math.random() * 1.2 + 0.7);
+                    this.wobble = Math.random() * Math.PI * 2;
+                    this.color = palette[Math.floor(Math.random() * palette.length)];
+                    this.isHeart = isHeart;
+                    this.alpha = isHeart ? 0.9 : 0.28;
+                }
+                update() {
+                    this.y += this.vy;
+                    this.wobble += 0.03;
+                    this.x += Math.sin(this.wobble) * 0.8;
+                }
+                draw() {
+                    ctx.save();
+                    ctx.globalAlpha = this.alpha;
+                    if (this.isHeart) {
+                        ctx.font = `${Math.round(this.radius * 1.6)}px serif`;
+                        ctx.fillText('💖', this.x, this.y);
+                    } else {
+                        // Soft translucent balloon
+                        ctx.fillStyle = this.color;
+                        ctx.beginPath();
+                        ctx.ellipse(this.x, this.y, this.radius * 0.82, this.radius, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                        // Balloon string
+                        ctx.strokeStyle = this.color;
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.moveTo(this.x, this.y + this.radius);
+                        ctx.quadraticCurveTo(this.x + 5, this.y + this.radius + 14, this.x - 2, this.y + this.radius + 28);
+                        ctx.stroke();
+                    }
+                    ctx.restore();
+                }
+            }
+
+            window.launchConfettiBurst = function(count = 80) {
+                const centerX = canvas.width / 2;
+                const centerY = canvas.height * 0.45;
+                for (let i = 0; i < count; i++) {
+                    particles.push(new Confetti(centerX, centerY, true));
+                }
+            };
+
+            function spawnFloatingHearts(count = 6) {
+                for (let i = 0; i < count; i++) {
+                    const heart = new FloatingOrb(true);
+                    heart.x = canvas.width * 0.3 + Math.random() * (canvas.width * 0.4);
+                    heart.vy = -(Math.random() * 2 + 1.5);
+                    balloons.push(heart);
+                }
+            }
+
+            // Seed initial subtle balloons
+            for (let i = 0; i < 7; i++) {
+                const b = new FloatingOrb(false);
+                b.y = Math.random() * canvas.height;
+                balloons.push(b);
+            }
+
+            // Animation Loop
+            function animateCelebration() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                // Maintain subtle floating balloons
+                if (balloons.length < 8 && Math.random() < 0.02) {
+                    balloons.push(new FloatingOrb(false));
+                }
+
+                balloons.forEach((b, idx) => {
+                    b.update();
+                    b.draw();
+                    if (b.y < -60) balloons.splice(idx, 1);
+                });
+
+                particles.forEach((p, idx) => {
+                    p.update();
+                    p.draw();
+                    if (p.opacity <= 0) particles.splice(idx, 1);
+                });
+
+                requestAnimationFrame(animateCelebration);
+            }
+            animateCelebration();
+
+            // Trigger initial welcome burst
+            setTimeout(() => launchConfettiBurst(90), 350);
+
+            document.getElementById('confettiBtn').addEventListener('click', () => {
+                launchConfettiBurst(100);
+            });
+
+            /* =========================================================
+               4. GENTLE SYNTHESIZED "HAPPY BIRTHDAY" MELODY (TONE.JS)
+               ========================================================= */
+            const musicBtn = document.getElementById('musicBtn');
+            const musicBtnText = document.getElementById('musicBtnText');
+            const musicIconOff = document.getElementById('musicIconOff');
+            const musicIconOn = document.getElementById('musicIconOn');
+            let isPlaying = false;
+            let synth = null;
+            let melodyLoop = null;
+
+            const birthdayNotes = [
+                { note: 'C4', dur: '8n', time: 0 },
+                { note: 'C4', dur: '8n', time: 0.35 },
+                { note: 'D4', dur: '4n', time: 0.7 },
+                { note: 'C4', dur: '4n', time: 1.3 },
+                { note: 'F4', dur: '4n', time: 1.9 },
+                { note: 'E4', dur: '2n', time: 2.5 },
+
+                { note: 'C4', dur: '8n', time: 3.6 },
+                { note: 'C4', dur: '8n', time: 3.95 },
+                { note: 'D4', dur: '4n', time: 4.3 },
+                { note: 'C4', dur: '4n', time: 4.9 },
+                { note: 'G4', dur: '4n', time: 5.5 },
+                { note: 'F4', dur: '2n', time: 6.1 },
+
+                { note: 'C4', dur: '8n', time: 7.2 },
+                { note: 'C4', dur: '8n', time: 7.55 },
+                { note: 'C5', dur: '4n', time: 7.9 },
+                { note: 'A4', dur: '4n', time: 8.5 },
+                { note: 'F4', dur: '4n', time: 9.1 },
+                { note: 'E4', dur: '4n', time: 9.7 },
+                { note: 'D4', dur: '2n', time: 10.3 },
+
+                { note: 'Bb4', dur: '8n', time: 11.4 },
+                { note: 'Bb4', dur: '8n', time: 11.75 },
+                { note: 'A4', dur: '4n', time: 12.1 },
+                { note: 'F4', dur: '4n', time: 12.7 },
+                { note: 'G4', dur: '4n', time: 13.3 },
+                { note: 'F4', dur: '2n', time: 13.9 }
+            ];
+
+            async function toggleMusic() {
+                try {
+                    if (!isPlaying) {
+                        await Tone.start();
+                        if (!synth) {
+                            synth = new Tone.PolySynth(Tone.Synth, {
+                                oscillator: { type: 'sine' },
+                                envelope: { attack: 0.05, decay: 0.2, sustain: 0.3, release: 1.2 }
+                            }).toDestination();
+                            synth.volume.value = -8;
+                        }
+
+                        const scheduleSong = () => {
+                            const now = Tone.now();
+                            birthdayNotes.forEach(item => {
+                                synth.triggerAttackRelease(item.note, item.dur, now + item.time);
+                            });
+                        };
+
+                        scheduleSong();
+                        melodyLoop = setInterval(scheduleSong, 15500);
+
+                        isPlaying = true;
+                        musicBtnText.textContent = 'Playing';
+                        musicIconOff.classList.add('hidden');
+                        musicIconOn.classList.remove('hidden');
+                    } else {
+                        clearInterval(melodyLoop);
+                        if (synth) synth.releaseAll();
+                        isPlaying = false;
+                        musicBtnText.textContent = 'Play Tune';
+                        musicIconOn.classList.add('hidden');
+                        musicIconOff.classList.remove('hidden');
+                    }
+                } catch (err) {
+                    console.error('Audio playback error:', err);
+                }
+            }
+
+            musicBtn.addEventListener('click', toggleMusic);
+        });
+    </script>
+</body>
+</html>
